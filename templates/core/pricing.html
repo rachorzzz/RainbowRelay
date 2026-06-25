@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Pricing — RainbowRelay{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+  <h1 class="text-3xl font-bold text-center mb-3">Choose your plan</h1>
+  <p class="text-gray-400 text-center mb-12">No hidden fees. Cancel any time.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+
+      <!-- Basic -->
+      <div class="bg-[#161B22] border rounded-2xl p-8 transition-colors
+        {% if current_plan == 'basic' %}border-[#6C63FF]{% else %}border-[#30363D]{% endif %}">
+        <h3 class="text-xl font-bold mb-1">{{ plans.basic.name }}</h3>
+        <div class="flex items-end gap-1 mb-6">
+          <span class="text-4xl font-extrabold">{{ plans.basic.price }}</span>
+          <span class="text-gray-400 mb-1">/ mo</span>
+        </div>
+        <ul class="space-y-3 mb-8 text-sm">
+          {% for feature, val in plans.basic.features %}
+          <li class="flex items-center gap-3">
+            {% if val == True %}
+              <span class="text-green-400">✓</span><span>{{ feature }}</span>
+            {% elif val == False %}
+              <span class="text-gray-600">✗</span><span class="text-gray-500">{{ feature }}</span>
+            {% else %}
+              <span class="text-green-400">✓</span><span>{{ feature }}: <strong>{{ val }}</strong></span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <button type="submit" name="plan" value="basic"
+          class="w-full border {% if current_plan == 'basic' %}border-[#6C63FF] text-[#6C63FF]{% else %}border-[#30363D] text-white hover:border-[#6C63FF]{% endif %} rounded-xl py-3 font-medium transition-colors">
+          {% if current_plan == 'basic' %}Current plan{% else %}Choose Basic{% endif %}
+        </button>
+      </div>
+
+      <!-- Pro -->
+      <div class="rainbow-border bg-[#161B22] rounded-2xl p-8 relative">
+        <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-rainbow text-white text-xs font-bold px-3 py-1 rounded-full">
+          Most Popular
+        </span>
+        <h3 class="text-xl font-bold mb-1">{{ plans.pro.name }}</h3>
+        <div class="flex items-end gap-1 mb-6">
+          <span class="text-4xl font-extrabold">{{ plans.pro.price }}</span>
+          <span class="text-gray-400 mb-1">/ mo</span>
+        </div>
+        <ul class="space-y-3 mb-8 text-sm">
+          {% for feature, val in plans.pro.features %}
+          <li class="flex items-center gap-3">
+            {% if val == True %}
+              <span class="text-green-400">✓</span><span>{{ feature }}</span>
+            {% elif val == False %}
+              <span class="text-gray-600">✗</span><span class="text-gray-500">{{ feature }}</span>
+            {% else %}
+              <span class="text-green-400">✓</span><span>{{ feature }}: <strong>{{ val }}</strong></span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <button type="submit" name="plan" value="pro"
+          class="w-full {% if current_plan == 'pro' %}border border-white/30 text-white{% else %}btn-rainbow text-white{% endif %} rounded-xl py-3 font-medium">
+          {% if current_plan == 'pro' %}Current plan{% else %}Choose Pro{% endif %}
+        </button>
+      </div>
+
+    </div>
+  </form>
+
+  <div class="text-center">
+    <a href="/dashboard/" class="text-sm text-gray-500 hover:text-gray-300 transition-colors">← Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

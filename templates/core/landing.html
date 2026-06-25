@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}RainbowRelay — Private VPN for the Queer Community{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="bg-hero-glow relative overflow-hidden">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-28 text-center">
+    <div class="inline-flex items-center gap-2 border border-[#30363D] rounded-full px-4 py-1.5 text-xs text-gray-400 mb-8">
+      <span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span>
+      Built for our community
+    </div>
+    <h1 class="text-5xl sm:text-6xl font-extrabold leading-tight mb-6">
+      Private. Secure.<br>
+      <span class="rainbow-text">Unapologetically You.</span>
+    </h1>
+    <p class="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto mb-10">
+      Your identity is your own. RainbowRelay gives the queer community a VPN built with their safety and privacy in mind — no logs, no judgement, no compromise.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <a href="/accounts/signup/" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base w-full sm:w-auto text-center">
+        Get Started — Free to try
+      </a>
+      <a href="#features" class="border border-[#30363D] text-gray-300 hover:border-gray-500 hover:text-white rounded-xl px-8 py-3.5 text-base w-full sm:w-auto text-center transition-colors">
+        See how it works
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+  <h2 class="text-3xl font-bold text-center mb-12">Everything you need. Nothing you don't.</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for icon, title, desc in features %}
+    <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-6 hover:border-[#6C63FF] transition-colors">
+      <div class="text-3xl mb-4">{{ icon }}</div>
+      <h3 class="font-semibold text-white mb-2">{{ title }}</h3>
+      <p class="text-gray-400 text-sm">{{ desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Pricing preview -->
+<section id="pricing" class="bg-[#0D1117] py-20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6">
+    <h2 class="text-3xl font-bold text-center mb-4">Simple, honest pricing</h2>
+    <p class="text-gray-400 text-center mb-12">No hidden fees. Cancel any time.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+      <!-- Basic -->
+      <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-8">
+        <h3 class="text-xl font-bold mb-1">{{ plans.basic.name }}</h3>
+        <div class="flex items-end gap-1 mb-6">
+          <span class="text-4xl font-extrabold">{{ plans.basic.price }}</span>
+          <span class="text-gray-400 mb-1">/ mo</span>
+        </div>
+        <ul class="space-y-3 mb-8">
+          {% for feature, val in plans.basic.features %}
+          <li class="flex items-center gap-3 text-sm">
+            {% if val == True %}
+              <span class="text-green-400">✓</span><span>{{ feature }}</span>
+            {% elif val == False %}
+              <span class="text-gray-600">✗</span><span class="text-gray-500">{{ feature }}</span>
+            {% else %}
+              <span class="text-green-400">✓</span><span>{{ feature }}: <strong>{{ val }}</strong></span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <a href="/accounts/signup/" class="block w-full text-center border border-[#30363D] hover:border-[#6C63FF] text-white rounded-xl py-3 font-medium transition-colors">
+          Choose Basic
+        </a>
+      </div>
+
+      <!-- Pro -->
+      <div class="rainbow-border bg-[#161B22] rounded-2xl p-8 relative">
+        <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-rainbow text-white text-xs font-bold px-3 py-1 rounded-full">
+          Most Popular
+        </span>
+        <h3 class="text-xl font-bold mb-1">{{ plans.pro.name }}</h3>
+        <div class="flex items-end gap-1 mb-6">
+          <span class="text-4xl font-extrabold">{{ plans.pro.price }}</span>
+          <span class="text-gray-400 mb-1">/ mo</span>
+        </div>
+        <ul class="space-y-3 mb-8">
+          {% for feature, val in plans.pro.features %}
+          <li class="flex items-center gap-3 text-sm">
+            {% if val == True %}
+              <span class="text-green-400">✓</span><span>{{ feature }}</span>
+            {% elif val == False %}
+              <span class="text-gray-600">✗</span><span class="text-gray-500">{{ feature }}</span>
+            {% else %}
+              <span class="text-green-400">✓</span><span>{{ feature }}: <strong>{{ val }}</strong></span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <a href="/accounts/signup/" class="block w-full text-center btn-rainbow text-white rounded-xl py-3 font-medium">
+          Choose Pro
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Locations -->
+<section id="locations" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+  <h2 class="text-3xl font-bold text-center mb-4">Our server locations</h2>
+  <p class="text-gray-400 text-center mb-12">Five strategically chosen locations. All online.</p>
+  <div class="flex flex-wrap justify-center gap-4">
+    {% for flag, name in locations %}
+    <div class="bg-[#161B22] border border-[#30363D] rounded-2xl px-6 py-4 flex items-center gap-3">
+      <span class="text-2xl">{{ flag }}</span>
+      <span class="font-medium">{{ name }}</span>
+      <span class="w-2 h-2 rounded-full bg-green-400"></span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_head %}
+<script>
+  // Pass data from Django into template context via inline script for the static parts
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Choose Location — RainbowRelay{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+  <h1 class="text-3xl font-bold mb-3">Select a server location</h1>
+  <p class="text-gray-400 mb-10">All servers are online. Your traffic will be routed through the selected country.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+      {% for loc in locations %}
+      <label class="cursor-pointer group">
+        <input type="radio" name="location" value="{{ loc.code }}"
+          {% if loc.code == current_location %}checked{% endif %}
+          class="peer sr-only">
+        <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-6 flex items-center gap-4
+          peer-checked:border-[#6C63FF] peer-checked:bg-[#1a1a2e]
+          group-hover:border-gray-500 transition-colors">
+          <span class="text-3xl">{{ loc.flag }}</span>
+          <div>
+            <p class="font-semibold">{{ loc.name }}</p>
+            <p class="text-xs text-gray-500 flex items-center gap-1.5 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
+              Online
+            </p>
+          </div>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-center gap-4">
+      <button type="submit" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3 w-full sm:w-auto">
+        Connect to this location →
+      </button>
+      <a href="/dashboard/" class="text-sm text-gray-500 hover:text-gray-300 transition-colors">
+        ← Back to dashboard
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

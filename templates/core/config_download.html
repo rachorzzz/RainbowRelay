@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Download Config — RainbowRelay{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 py-16 text-center">
+
+  <div class="text-5xl mb-6">🔐</div>
+  <h1 class="text-3xl font-bold mb-3">Your config is ready</h1>
+
+  {% if profile.location %}
+    <p class="text-gray-400 mb-8">
+      Configured for {{ location_flag }} <strong class="text-white">{{ location_name }}</strong>.
+      Open the downloaded file in the WireGuard app on your device.
+    </p>
+
+    <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-6 mb-8 text-left font-mono text-xs text-gray-400 leading-relaxed">
+      <p>[Interface]</p>
+      <p>PrivateKey = <span class="text-yellow-400">SIMULATED_PRIVATE_KEY</span></p>
+      <p>Address = 10.0.0.2/32</p>
+      <p>DNS = 1.1.1.1</p>
+      <p class="mt-2">[Peer]</p>
+      <p>PublicKey = <span class="text-yellow-400">SIMULATED_SERVER_PUBLIC_KEY</span></p>
+      <p>Endpoint = <span class="text-[#6C63FF]">{{ profile.location }}.vpn.rainbowrelay.net:51820</span></p>
+      <p>AllowedIPs = 0.0.0.0/0, ::/0</p>
+      <p>PersistentKeepalive = 25</p>
+    </div>
+
+    <form method="post" class="mb-6">
+      {% csrf_token %}
+      <button type="submit" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base">
+        Download rainbowrelay-{{ profile.location }}.conf
+      </button>
+    </form>
+
+    <p class="text-xs text-gray-600 mb-8">This is a simulated config file for demo purposes only.</p>
+
+  {% else %}
+    <p class="text-gray-400 mb-8">You haven't selected a server location yet.</p>
+    <a href="/locations/" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base inline-block">
+      Choose a location first →
+    </a>
+  {% endif %}
+
+  <div class="flex justify-center gap-6 text-sm text-gray-500">
+    <a href="/locations/" class="hover:text-gray-300 transition-colors">Change location</a>
+    <a href="/dashboard/" class="hover:text-gray-300 transition-colors">Dashboard</a>
+  </div>
+
+</div>
+{% endblock %}
