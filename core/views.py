@@ -325,7 +325,7 @@ def location_select(request):
 
 
 @login_required
-def config_download(request):
+def config_download(request):  # noqa: C901
     profile = get_or_create_profile(request.user)
     location_name = dict(LOCATIONS).get(profile.location, '')
     location_flag = LOCATION_FLAGS.get(profile.location, '')
@@ -350,4 +350,6 @@ PersistentKeepalive = 25
         'profile': profile,
         'location_name': location_name,
         'location_flag': location_flag,
+        'platforms': GUIDE_PLATFORMS,
+        'platform_ids': [p['id'] for p in GUIDE_PLATFORMS],
     })

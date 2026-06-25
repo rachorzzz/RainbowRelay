@@ -10,10 +10,10 @@
   {% if profile.location %}
     <p class="text-gray-400 mb-8">
       Configured for {{ location_flag }} <strong class="text-white">{{ location_name }}</strong>.
-      Open the downloaded file in the WireGuard app on your device.
+      Download the file below, then follow the setup guide for your device.
     </p>
 
-    <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-6 mb-8 text-left font-mono text-xs text-gray-400 leading-relaxed">
+    <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-6 mb-6 text-left font-mono text-xs text-gray-400 leading-relaxed">
       <p>[Interface]</p>
       <p>PrivateKey = <span class="text-yellow-400">SIMULATED_PRIVATE_KEY</span></p>
       <p>Address = 10.0.0.2/32</p>
@@ -25,26 +25,119 @@
       <p>PersistentKeepalive = 25</p>
     </div>
 
-    <form method="post" class="mb-6">
+    <form method="post" class="mb-2">
       {% csrf_token %}
-      <button type="submit" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base">
+      <button type="submit" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base w-full sm:w-auto">
         Download rainbowrelay-{{ profile.location }}.conf
       </button>
     </form>
-
-    <p class="text-xs text-gray-600 mb-8">This is a simulated config file for demo purposes only.</p>
+    <p class="text-xs text-gray-600 mb-10">Simulated config — for demo purposes only.</p>
 
   {% else %}
     <p class="text-gray-400 mb-8">You haven't selected a server location yet.</p>
-    <a href="/locations/" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base inline-block">
+    <a href="/locations/" class="btn-rainbow text-white font-semibold rounded-xl px-8 py-3.5 text-base inline-block mb-10">
       Choose a location first →
     </a>
   {% endif %}
 
-  <div class="flex justify-center gap-6 text-sm text-gray-500">
+  <!-- ── Setup Guide ───────────────────────────────── -->
+  <div class="text-left mt-4">
+    <h2 class="text-xl font-bold mb-2">Setup guide</h2>
+    <p class="text-gray-400 text-sm mb-6">Select your device to see how to import the config into WireGuard.</p>
+
+    <!-- Device buttons -->
+    <div class="flex flex-wrap gap-3 mb-8">
+      {% for platform in platforms %}
+      <button
+        onclick="showPlatform('{{ platform.id }}')"
+        id="tab-{{ platform.id }}"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all
+               border-[#30363D] text-gray-400 hover:border-gray-500 hover:text-white"
+      >
+        <span class="text-lg">{{ platform.icon }}</span>
+        {{ platform.name }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Per-platform instructions -->
+    {% for platform in platforms %}
+    <div id="panel-{{ platform.id }}" class="hidden">
+      <div class="bg-[#161B22] border border-[#30363D] rounded-2xl p-6 sm:p-8">
+
+        <div class="flex items-center gap-4 mb-6 pb-5 border-b border-[#30363D]">
+          <span class="text-3xl">{{ platform.icon }}</span>
+          <div>
+            <h3 class="text-lg font-bold">{{ platform.name }}</h3>
+            <p class="text-xs text-gray-400">{{ platform.subtitle }}</p>
+          </div>
+        </div>
+
+        <ol class="space-y-5">
+          {% for step in platform.steps %}
+          <li class="flex gap-4">
+            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-[#0D1117] border border-[#30363D]
+                         flex items-center justify-center text-xs font-bold text-[#6C63FF]">
+              {{ forloop.counter }}
+            </span>
+            <div class="pt-0.5 flex-1 min-w-0">
+              <p class="font-medium text-sm mb-1">{{ step.title }}</p>
+              <p class="text-sm text-gray-400 mb-2">{{ step.desc }}</p>
+              {% if step.code %}
+              <div class="bg-[#0D1117] border border-[#30363D] rounded-lg px-4 py-3 font-mono text-xs text-green-400 overflow-x-auto">
+                {% for line in step.code %}<div>{{ line|default:"&nbsp;" }}</div>{% endfor %}
+              </div>
+              {% endif %}
+              {% if step.note %}
+              <p class="mt-2 text-xs text-yellow-500/80">⚠ {{ step.note }}</p>
+              {% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+
+        {% if platform.download_url %}
+        <div class="mt-6 pt-5 border-t border-[#30363D]">
+          <a href="{{ platform.download_url }}" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 btn-rainbow text-white text-sm font-semibold rounded-xl px-5 py-2.5">
+            Download WireGuard for {{ platform.name }} →
+          </a>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Empty state -->
+    <div id="panel-empty" class="text-center py-10 text-gray-600 text-sm">
+      Select a device above to see instructions.
+    </div>
+  </div>
+  <!-- ── / Setup Guide ─────────────────────────────── -->
+
+  <div class="flex justify-center gap-6 text-sm text-gray-500 mt-12">
     <a href="/locations/" class="hover:text-gray-300 transition-colors">Change location</a>
     <a href="/dashboard/" class="hover:text-gray-300 transition-colors">Dashboard</a>
   </div>
 
 </div>
+
+<script>
+  const PLATFORMS = {{ platform_ids|safe }};
+
+  function showPlatform(id) {
+    document.getElementById('panel-empty').classList.add('hidden');
+    PLATFORMS.forEach(function(p) {
+      document.getElementById('panel-' + p).classList.add('hidden');
+      var tab = document.getElementById('tab-' + p);
+      tab.classList.remove('border-[#6C63FF]', 'text-white', 'bg-[#6C63FF]/10');
+      tab.classList.add('border-[#30363D]', 'text-gray-400');
+    });
+    document.getElementById('panel-' + id).classList.remove('hidden');
+    var active = document.getElementById('tab-' + id);
+    active.classList.remove('border-[#30363D]', 'text-gray-400');
+    active.classList.add('border-[#6C63FF]', 'text-white', 'bg-[#6C63FF]/10');
+  }
+</script>
 {% endblock %}
